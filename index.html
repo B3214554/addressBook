@@ -1,0 +1,706 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>個人通訊錄</title>
+</head>
+
+<body>
+    
+    <fieldset style="font-family:'Microsoft JhengHei'">
+        <legend>個人通訊錄</legend>
+        <div id="top-bar">
+            <button id="clearData">清空資料</button>
+            <button id="dropDB">刪除資料庫</button>
+            <button class="sprite sprite-add pushRight" id="newBtn" title="新增人物"></button><button class="sprite sprite-search" title="搜尋" id="searchBtn"></button>
+        </div>
+        <div id="addform">
+            <h2 id="showJob">新增資料📙</h2>
+            <input id="IDKey" type="hidden" value=""/>
+
+            <label for="name">姓名：</label>
+            <input id="name" type="text" />
+            <br />
+            <label for="tel">電話：</label>
+            <input id="tel" type="tel" />
+            <br />
+            <label id="addressLabel"for="address">地址：</label>
+            <input id="address" type="text" />
+            <br />
+            <label id="emailLabel" for="email">Mail：</label>
+            <input id="email" type="email" />
+            <br />
+            <label id="noteLabel" for="note">備註：</label>
+            <input id="note" type="text" />
+            <br />
+            <button id="addBtn">新增資料</button>
+            <button id="putBtn" style="display:none">修改此筆資料</button>
+            <button id="showBtn" onclick="showData()">顯示所有資料</button>
+            <br />
+            <table id="table">
+                
+            </table>
+        </div>
+
+        <div id="searchform" style="display:none">
+            <h2>搜尋資料🔍</h2>
+            <div style="margin:10px" id="searchOptionsGroup">
+                <input style=" width: 50px;" type="radio" value="byName" name="searchOptions" checked="checked" />依姓名
+                <input style=" width: 50px;" type="radio" value="byTel" name="searchOptions" />依電話
+                <input style=" width: 50px;" type="radio" value="byDate" name="searchOptions" />依建立日期
+            </div>
+            <label>姓名：</label>
+            <input type="text" id="sName" />
+            <br />
+            <label>電話：</label>
+            <input type="tel" disabled="disabled" id="sTel"/>
+            <br />
+            <div id="findDate">
+                <label>建立日期：</label>
+                <input type="date" id="sStartDate"style="width:100px"disabled="disabled" />
+                ~
+                <input type="date" id="sEndDate"style="width:100px" disabled="disabled"/>
+            </div>
+            <button id="findBtn">搜尋</button>
+            <br />
+            <table id="table2">
+
+            </table>
+        </div>
+    </fieldset>
+    <style>
+        .sprite {
+            background-image: url(spritesheet.png); 
+            background-repeat: no-repeat;
+            display: inline-block;
+            background-color:transparent;
+        }
+
+        .sprite-add {
+            width: 32px;
+            height: 32px;
+            background-position: -5px -5px;
+        }
+
+        .sprite-del {
+            width: 32px;
+            height: 32px;
+            background-position: -47px -5px;
+        }
+
+        .sprite-edit {
+            width: 32px;
+            height: 32px;
+            background-position: -5px -47px;
+        }
+
+        .sprite-search {
+            width: 32px;
+            height: 32px;
+            background-position: -47px -47px;
+        }
+
+        fieldset {
+            border: 5px solid #7cc27e;
+            border-radius: 8px;
+        }
+
+        legend {
+            background-color: #7cc27e;
+            color: white;
+            border: 1px solid #7cc27e;
+            border-radius: 8px;
+            padding: 5px;
+            font-weight: bold;
+        }
+
+        button {
+            border: none;
+            outline: none;
+            cursor: pointer;
+            font-family: 'Microsoft JhengHei';
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 4px;
+            background-color: #7cc27e;
+            color: white;
+            padding: 8px 16px;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #63a965;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+        input {
+            padding: 8px 16px;
+            margin: 8px 0;
+            border-radius: 4px;
+            width:300px;
+        }
+        #addform {
+            background-color: white;
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            margin:20px;
+            padding:20px;
+        }
+        #searchform {
+            background-color: white;
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            margin: 20px;
+            padding: 20px;
+        }
+        #top-bar {
+            display: flex;
+            align-content: center;
+        }
+        .pushRight{
+            margin-left:auto;
+        }
+        table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+        table th, table td {
+            border: 1px solid #c0c0c0; 
+            padding: 10px 8px; 
+        }
+        table th {
+            background-color: #7cc27e; 
+            color: white; 
+            font-weight: bold; 
+            text-align: center; 
+        }
+        table tr:nth-child(even) {
+            background-color: #f2f9f2; 
+        }
+        table tr:nth-child(odd) {
+            background-color: #ffffff;
+        }
+        table td {
+            text-align: center;
+        }
+        table tr:hover {
+            background-color: #e2f4e2;
+        }   
+    </style>
+    <script>
+
+        document.getElementById("newBtn").addEventListener('click', newData)
+        document.getElementById("addBtn").addEventListener('click', createAndUpdate)
+        document.getElementById('putBtn').addEventListener('click', createAndUpdate)
+        document.getElementById('searchBtn').addEventListener('click', searchData) 
+        document.getElementById('searchOptionsGroup').addEventListener('change', searchInputs)
+        document.getElementById('findBtn').addEventListener('click', findData)
+
+        //事件委託給父親table, 這裡寫匿名、箭頭Function
+        document.getElementById("table").addEventListener('click', (e) => {
+            let target = e.target
+            targetId = parseInt(target.dataset.id)
+            //確認是按到按鈕
+            if (target.tagName.toLowerCase() == 'button') {
+                if (target.classList.contains('sprite-edit')) {
+                    //利用JS dataset物件
+                    let tx = transaction('readonly')
+                    let objectStore = tx.objectStore('contacts')
+                    let request = objectStore.get(targetId)  //get(主鍵)
+                    request.onsuccess = (e) => {
+                        let item = e.target.result
+                        document.getElementById('name').value = item.name
+                        document.getElementById('tel').value = item.tel
+                        document.getElementById('email').value = item.email
+                        document.getElementById('address').value = item.address
+                        document.getElementById('note').value = item.note
+                        putBtn.style.display = 'inline-block'
+                        addBtn.style.display = 'none'
+                        showJob.innerHTML = '修改資料✏️'
+                        document.getElementById('IDKey').value = targetId
+                    }
+                    request.onerror = (e) => {
+                        console.log('讀取異常' + e.target.error)
+                    }
+                }
+                if (target.classList.contains('sprite-del')) {
+                    if (confirm(`確定要刪除 ${target.parentNode.parentNode.firstElementChild.innerHTML} 嗎?`)) {
+                        let tx = transaction('readwrite')
+                        let objectStore = tx.objectStore('contacts')
+                        let request = objectStore.delete(targetId) //objectStore.delete(主鍵);
+                        request.onsuccess = () => {
+                            alert("資料刪除成功✔️");
+                            document.getElementById('name').value = ""
+                            document.getElementById('tel').value = ""
+                            document.getElementById('address').value = ""
+                            document.getElementById('email').value = ""
+                            document.getElementById('note').value = ""
+                            document.getElementById('IDKey').value = ''
+                            putBtn.style.display = 'none'
+                            addBtn.style.display = 'inline-block'
+                            showJob.innerHTML = '新增資料📙'
+                            showData(); 
+                        }
+                        request.onerror = (e) => {
+                            alert("刪除失敗❌: " + e.target.error);
+                        }
+                    }
+                }
+            }
+        })
+        //事件委託給父親table2
+        document.getElementById("table2").addEventListener('click', (e) => {
+            let target = e.target
+            targetId = parseInt(target.dataset.id)
+            //確認是按到按鈕
+            if (target.tagName.toLowerCase() == 'button') {
+                if (target.classList.contains('sprite-edit')) {
+                    //利用JS dataset物件
+                    let tx = transaction('readonly')
+                    let objectStore = tx.objectStore('contacts')
+                    let request = objectStore.get(targetId)  //get(主鍵)
+                    request.onsuccess = (e) => {
+                        let item = e.target.result
+                        addform.style.display = 'block'
+                        searchform.style.display = 'none'
+                        document.getElementById('name').value = item.name
+                        document.getElementById('tel').value = item.tel
+                        document.getElementById('email').value = item.email
+                        document.getElementById('address').value = item.address
+                        document.getElementById('note').value = item.note
+                        putBtn.style.display = 'inline-block'
+                        addBtn.style.display = 'none'
+                        showJob.innerHTML = '修改資料✏️'
+                        showData()
+                        document.getElementById('IDKey').value = targetId
+                    }
+                    request.onerror = (e) => {
+                        console.log('讀取異常' + e.target.error)
+                    }
+                }
+                if (target.classList.contains('sprite-del')) {
+                    if (confirm(`確定要刪除 ${target.parentNode.parentNode.firstElementChild.innerHTML} 嗎?`)) {
+                        let tx = transaction('readwrite')
+                        let objectStore = tx.objectStore('contacts')
+                        let request = objectStore.delete(targetId) //objectStore.delete(主鍵);
+                        request.onsuccess = () => {
+                            alert("資料刪除成功✔️");
+                            document.getElementById('name').value = ""
+                            document.getElementById('tel').value = ""
+                            document.getElementById('address').value = ""
+                            document.getElementById('email').value = ""
+                            document.getElementById('note').value = ""
+                            document.getElementById('IDKey').value = ''
+                            putBtn.style.display = 'none'
+                            addBtn.style.display = 'inline-block'
+                            showJob.innerHTML = '新增資料📙'
+                            addform.style.display = 'block'
+                            searchform.style.display = 'none'
+                            table2.innerHTML=""
+                            showData();
+                        }
+                        request.onerror = (e) => {
+                            alert("刪除失敗❌: " + e.target.error);
+                        }
+                    }
+                }
+            }
+        })
+
+        document.getElementById('clearData').addEventListener("click", (e) => {
+            if (confirm('確定要清空資料嗎?')) {
+                let tx = transaction('readwrite')
+                let objectStore = tx.objectStore('contacts')
+                objectStore.clear()
+                table.innerHTML = ""
+                table2.innerHTML = ""
+                alert("資料已清除")
+            }
+        })
+
+        document.getElementById('dropDB').addEventListener('click', (e) => {
+            if (confirm('確定要刪除資料庫嗎?\n刪除後將會重新載入網頁')) {
+                if (db) {
+                    db.close();
+                }
+                let r = indexedDB.deleteDatabase('addressBook')
+                r.onerror = (e) => {
+                    alert('資料庫刪除失敗'+ e.target.error)
+                }
+                r.onsuccess = (e) => {
+                    alert('資料庫刪除成功')
+                    location.reload();
+                }
+            }
+        })
+        let db;
+        function init() {
+            putBtn.style.display = 'none'
+            searchform.style.display = 'none'
+
+            if (!window.indexedDB) {
+                alert("您的瀏覽器不支援indexedDB❌")
+            } else {
+                alert("您的瀏覽器支援indexedDB✔️")
+            }
+            let request = indexedDB.open("addressBook", 1)
+
+            request.onsuccess = (event) => {
+                db = event.target.result;
+            }
+            request.onerror = (event) => {
+                alert(e)
+            }
+            request.onupgradeneeded = (event) => {
+                let DB = event.target.result;
+                if (!DB.objectStoreNames.contains("contacts")) {
+                    let objectStore = DB.createObjectStore("contacts", { keyPath: "id", autoIncrement: true })
+                    objectStore.createIndex("by_name", "name")
+                    objectStore.createIndex("by_tel", "tel")
+                    objectStore.createIndex("by_timestamp", "timestamp")
+
+                    //物件陣列
+                    let data = [
+                        {
+                            name: "李柏宏",
+                            tel: "0966832646",
+                            address: "台北市士林區",
+                            email: "brianlee93718@gmail.com",
+                            note: "本人",
+                            timestamp: new Date()
+                        },
+                        {
+                            name: "李如",
+                            tel: "0912286053",
+                            address: "台北市北投區",
+                            email: "limui@gmail.com",
+                            note: "朋友",
+                            timestamp: new Date()
+                        },
+                        {
+                            name: "李村",
+                            tel: "0932720448",
+                            address: "台北市中山區",
+                            email: "roblee30.rl@gmail.com",
+                            note: "同事",
+                            timestamp: new Date()
+                        },
+                        {
+                            name: "陳志明",
+                            tel: "0911223344",
+                            address: "新北市板橋區",
+                            email: "jimmy.chen@gmail.com",
+                            note: "廠商",
+                            timestamp: new Date()
+                        },
+                        {
+                            name: "林淑芬",
+                            tel: "0922334455",
+                            address: "台北市大安區",
+                            email: "shufen.lin@yahoo.com.tw",
+                            note: "客戶",
+                            timestamp: new Date()
+                        },
+                        {
+                            name: "黃曉婷",
+                            tel: "0933445566",
+                            address: "桃園市中壢區",
+                            email: "ting888@hotmail.com",
+                            note: "朋友",
+                            timestamp: new Date()
+                        },
+                        {
+                            name: "張家豪",
+                            tel: "0955667788",
+                            address: "台中市西屯區",
+                            email: "charlie.chang@outlook.com",
+                            note: "同事",
+                            timestamp: new Date()
+                        },
+                        {
+                            name: "吳美玲",
+                            tel: "0977889900",
+                            address: "高雄市苓雅區",
+                            email: "meiling.wu@me.com",
+                            note: "親戚",
+                            timestamp: new Date()
+                        },
+                        {
+                            name: "劉冠宇",
+                            tel: "0988112233",
+                            address: "台南市東區",
+                            email: "kuanyu.liu@gmail.com",
+                            note: "同學",
+                            timestamp: new Date()
+                        },
+                        {
+                            name: "蔡佳穎",
+                            tel: "0966554433",
+                            address: "新竹市東區",
+                            email: "ying.tsai@live.com",
+                            note: "廠商",
+                            timestamp: new Date()
+                        }
+                    ];
+                    data.forEach((item) => {
+                        objectStore.add(item)
+                    })
+                }
+            }
+        }
+        function transaction(mode) {
+            let tx = db.transaction("contacts", mode)
+            tx.onerror = (e) => {
+                console.error("tx", e)
+            };
+            return tx;
+        }
+
+        function newData() {
+            putBtn.style.display = 'none'
+            addBtn.style.display = "inline-block"
+            showJob.innerHTML = "新增資料📙"
+            document.getElementById('name').value = ""
+            document.getElementById('tel').value = ""
+            document.getElementById('address').value = ""
+            document.getElementById('email').value = ""
+            document.getElementById('note').value = ""
+            document.getElementById('IDKey').value = ''
+            searchform.style.display = 'none'
+            addform.style.display = 'block'
+        }
+
+        function createAndUpdate() {
+            let tx = transaction("readwrite")
+            let objectStore = tx.objectStore('contacts')
+
+            let name = document.getElementById('name').value.trim()
+            let tel = document.getElementById('tel').value.trim()
+            let address = document.getElementById('address').value.trim()
+            let email = document.getElementById('email').value.trim()
+            let note = document.getElementById('note').value.trim()
+
+            let IDKey = document.getElementById('IDKey').value
+            if (IDKey == "") {
+                //新增 add()
+                let data = {
+                    name,
+                    tel,
+                    address,
+                    email,
+                    note,
+                    timestamp : new Date()
+                }
+                let request = objectStore.add(data)
+                request.onsuccess = (e) => {
+                    alert("資料新增成功✔️")
+                    document.getElementById('name').value = ""
+                    document.getElementById('tel').value = ""
+                    document.getElementById('address').value = ""
+                    document.getElementById('email').value = ""
+                    document.getElementById('note').value = ""
+                    showData()
+                }
+                request.onerror = (e) => {
+                    alert("資料新增失敗❌" + e.target.error)
+                }
+            } else {
+                //修改 put()
+                let r = objectStore.get(Number(IDKey))
+                r.onsuccess = (e) => {
+                    let item = e.target.result;
+                    if (confirm(`確定要修改 ${item.name} 的資料嗎`)) {
+                        let data = {
+                            id: Number(IDKey),
+                            name,
+                            tel,
+                            address,
+                            email,
+                            note,
+                            timestamp: new Date()
+                        }
+                        let request = objectStore.put(data) //用put(), 可覆蓋資料
+                        request.onsuccess = (e) => {
+                            alert("資料修改成功✔️")
+                            document.getElementById('name').value = ""
+                            document.getElementById('tel').value = ""
+                            document.getElementById('address').value = ""
+                            document.getElementById('email').value = ""
+                            document.getElementById('note').value = ""
+                            putBtn.style.display = 'none'
+                            addBtn.style.display = 'inline-block'
+                            showJob.innerHTML = '新增資料📙'
+                            document.getElementById('IDKey').value = ''
+                            table2.innerHTML = ""
+                            showData()
+                        }
+                        request.onerror = (e) => {
+                            alert("資料修改失敗❌" + e.target.error)
+                            showData()
+                        }
+                    }
+                }
+                r.onerror = (e) => {
+                    console.log(e.target.error)
+                }
+            }
+        }
+
+        //find要傳入index名稱, findvalue傳入搜尋的值
+        function showData(find = '', findvalue = '') {
+            let allRecords = null;
+            let table = document.getElementById('table')
+            let table2 = document.getElementById('table2')
+            let tx = transaction("readonly")
+            let objectStore = tx.objectStore('contacts')
+
+            if (find != "") {
+                if (find == "by_timestamp") {
+                    let d = findvalue.split('|')
+
+                    let startDateObj = new Date(d[0])
+                    startDateObj.setHours(0, 0, 0, 0)
+
+                    let endDateObj = new Date(d[1])
+                    endDateObj.setHours(23, 59, 59, 999)
+                    
+                    findvalue = IDBKeyRange.bound(startDateObj, endDateObj);
+                }
+                let index = objectStore.index(find)
+                allRecords = index.getAll(findvalue)
+            } else {
+                allRecords = objectStore.getAll();
+            }
+
+            allRecords.onsuccess = (e) => {
+                let dataArray = e.target.result;
+                let tableHeaderHTML = `
+                    <tr>
+                        <th>姓名</th>
+                        <th>電話</th>
+                        <th>地址</th>
+                        <th>Mail</th>
+                        <th>備註</th>
+                        <th>建立時間</th>
+                        <th>操作</th>
+                    </tr>
+                `;
+                if (find != '') {
+                    table2.innerHTML = tableHeaderHTML;
+                    dataArray.forEach((item) => {
+                        let tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td>${item.name}</td>
+                            <td>${item.tel}</td>
+                            <td>${item.address}</td>
+                            <td>${item.email}</td>
+                            <td>${item.note}</td>
+                            <td>${item.timestamp.toLocaleString()}</td>
+                            <td>
+                                <button class='sprite sprite-edit' style="margin: 0px;" data-id="${item.id}" title='修改資料'></button>
+                                <button class='sprite sprite-del' style="margin: 0px;" data-id="${item.id}" title='刪除資料'></button>
+                            </td>
+                        `;
+                        table2.appendChild(tr);
+                    });
+                    if (dataArray.length == 0) {
+                        table2.innerHTML += `<tr><td colspan="7" style="text-align:center;">查無資料</td></tr>`;
+                    }
+                } else {
+                    table.innerHTML = tableHeaderHTML;
+                    dataArray.forEach((item) => {
+                        let tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td>${item.name}</td>
+                            <td>${item.tel}</td>
+                            <td>${item.address}</td>
+                            <td>${item.email}</td>
+                            <td>${item.note}</td>
+                            <td>${item.timestamp.toLocaleString()}</td>
+                            <td>
+                                <button class='sprite sprite-edit' style="margin: 0px;" data-id="${item.id}" title='修改資料'></button>
+                                <button class='sprite sprite-del' style="margin: 0px;" data-id="${item.id}" title='刪除資料'></button>
+                            </td>
+                        `;
+                        table.appendChild(tr);
+                    });
+                    if (dataArray.length == 0) {
+                        table.innerHTML += `<tr><td colspan="7" style="text-align:center;">查無資料</td></tr>`;
+                    }
+                }
+            }
+            allRecords.onerror = (e) => {
+                alert("資料讀取失敗❌");
+                console.error(e.target.error);
+            }
+        }
+
+        function searchData() {
+            searchform.style.display = 'block'
+            addform.style.display = 'none'
+        }
+
+        function searchInputs() {
+            let checkedBtn = document.querySelector('input[name="searchOptions"]:checked').value
+
+            let sTel = document.getElementById('sTel')
+            let sName = document.getElementById('sName')
+            let sStartDate = document.getElementById('sStartDate')
+            let sEndDate = document.getElementById('sEndDate')
+
+            if (checkedBtn == "byName") {
+                sName.disabled = false;
+
+                sTel.disabled = true
+                sStartDate.disabled = true
+                sEndDate.disabled = true
+
+                sTel.value = ""
+                sStartDate.value = ""
+                sEndDate.value = ""
+            } else if (checkedBtn == 'byTel') {
+                sTel.disabled = false;
+
+                sName.disabled = true
+                sStartDate.disabled = true
+                sEndDate.disabled = true
+
+                sName.value = ""
+                sStartDate.value = ""
+                sEndDate.value = ""
+            } else {
+                sStartDate.disabled = false
+                sEndDate.disabled = false
+
+                sTel.disabled = true
+                sName.disabled = true
+
+                sTel.value = ""
+                sName.value = ""
+            }
+        }
+
+        function findData() {
+            let checkedBtn = document.querySelector('input[name="searchOptions"]:checked').value
+            let sTel = document.getElementById('sTel').value
+            let sName = document.getElementById('sName').value
+            let sStartDate = document.getElementById('sStartDate').value
+            let sEndDate = document.getElementById('sEndDate').value
+
+            if (checkedBtn == "byName") {
+                showData('by_name', sName)
+            } else if (checkedBtn == 'byTel') {
+                showData('by_tel', sTel)
+            } else {
+                let date = `${sStartDate}|${sEndDate}`
+                showData('by_timestamp', date)
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
